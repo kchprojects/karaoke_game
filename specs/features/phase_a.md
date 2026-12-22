@@ -2,7 +2,7 @@
 
 Status: approved.
 
-Covers steps 0 and 1 of [development_plan.md](../../development_plan.md). Result: verified machine, a fresh clone builds with GCC 11 and Clang 15, one test passes, console apps print their version. No audio, GUI or ML code.
+Covers steps 0 and 1 of [development_plan.md](../development_plan.md). Result: verified machine, a fresh clone builds with GCC 11 and Clang 15, one test passes, console apps print their version. No audio, GUI or ML code.
 
 ## Verified facts (2026-12-22)
 

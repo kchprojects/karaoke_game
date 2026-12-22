@@ -1,0 +1,43 @@
+Phase A system check — 2026-12-22T13:07:19+01:00
+Repository: /home/kch/dev/karaoke_game
+PASS | Ubuntu | Ubuntu 22.04.5 LTS
+PASS | g++-11 C++20 | /usr/bin/g++-11 (g++-11 (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0); compiled and ran
+PASS | clang++-15 C++20 | /usr/bin/clang++-15 (Ubuntu clang version 15.0.7); compiled and ran
+PASS | CMake >= 3.22 | /usr/bin/cmake (3.22.1)
+PASS | ninja | /usr/bin/ninja (1.10.1)
+PASS | git | /usr/bin/git (2.34.1)
+PASS | pkg-config | /usr/bin/pkg-config (0.29.2)
+PASS | pkg-config gl | 1.2
+PASS | pkg-config glew | 2.2.0
+PASS | pkg-config x11 | 1.7.5
+PASS | pkg-config xrandr | 1.5.2
+PASS | pkg-config xinerama | 1.1.4
+PASS | pkg-config xcursor | 1.2.0
+PASS | pkg-config xi | 1.8
+PASS | pkg-config wayland-client | 1.20.0
+PASS | pkg-config wayland-cursor | 1.20.0
+PASS | pkg-config wayland-egl | 18.1.0
+PASS | pkg-config xkbcommon | 1.4.0
+PASS | pkg-config alsa | 1.2.6.1
+PASS | wayland-scanner | /usr/bin/wayland-scanner (wayland-scanner 1.20.0)
+PASS | wayland-protocols | 1.25
+PASS | clang-format-15 | /usr/bin/clang-format-15 (Ubuntu clang-format version 15.0.7)
+PASS | clang-tidy-15 | /usr/bin/clang-tidy-15 (Ubuntu LLVM version 15.0.7)
+PASS | run-clang-tidy-15 | /usr/bin/run-clang-tidy-15 (usage: run-clang-tidy-15 [-h] [-allow-enabling-alpha-checkers])
+PASS | ffmpeg | /usr/bin/ffmpeg (ffmpeg version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2000-2021 the FFmpeg developers)
+PASS | ffprobe | /usr/bin/ffprobe (ffprobe version 4.4.2-0ubuntu0.22.04.1 Copyright (c) 2007-2021 the FFmpeg developers)
+PASS | Deno >= 2.3 | /home/kch/.local/bin/deno (2.9.9)
+PASS | yt-dlp | /home/kch/.local/bin/yt-dlp (2026.12.12)
+PASS | yt-dlp EJS | verbose header reports yt_dlp_ejs
+PASS | yt-dlp Deno runtime | verbose header reports a Deno JavaScript runtime
+PASS | sound server | pactl info answered (pulseaudio)
+PASS | audio sink | alsa_output.pci-0000_08_00.6.HiFi__hw_Generic_1__sink (1 available)
+PASS | audio input source | alsa_input.pci-0000_08_00.6.HiFi__hw_Generic_1__source (2 non-monitor source(s))
+PASS | memory | 30 GiB total
+PASS | disk space | 673 GiB available on repository filesystem
+
+MANUAL | microphone/headphones | not run by this script; capture and listen to a test recording:
+  arecord -d 5 -f cd /tmp/mic_test.wav
+  aplay /tmp/mic_test.wav
+
+Result: 0 failure(s).

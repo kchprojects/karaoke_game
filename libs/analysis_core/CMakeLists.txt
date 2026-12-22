@@ -1,0 +1,2 @@
+add_karaoke_module(analysis_core)
+target_link_libraries(karaoke_analysis_core PUBLIC karaoke::core)

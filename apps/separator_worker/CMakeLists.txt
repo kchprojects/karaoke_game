@@ -1,0 +1,2 @@
+add_executable(separator_worker main.cpp)
+target_link_libraries(separator_worker PRIVATE karaoke::analysis_core karaoke_warnings)

@@ -1,0 +1,2 @@
+add_karaoke_module(ui_widgets)
+target_link_libraries(karaoke_ui_widgets PUBLIC karaoke::core)
