@@ -15,6 +15,8 @@ private:
     const IAudioStatusViewModel& model_;
     bool future_vertical_{};
     bool octave_folded_{true};
+    int range_low_octave_{1};
+    int range_high_octave_{6};
     float now_position_{0.25F};
     float confidence_threshold_{0.45F};
     float visible_seconds_{8.0F};

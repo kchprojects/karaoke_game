@@ -81,6 +81,19 @@ TEST_CASE("Unfolded pitch mode maps five octaves without octave wrapping") {
     CHECK(high_vertical.x == Catch::Approx(rect.left + rect.width));
 }
 
+TEST_CASE("Unfolded octave sliders select and position a custom pitch range") {
+    const double low_midi = karaoke::ui_widgets::LaneTransform::midi_for_a_octave(2);
+    const double high_midi = karaoke::ui_widgets::LaneTransform::midi_for_a_octave(5);
+    CHECK(low_midi == Catch::Approx(45.0));
+    CHECK(high_midi == Catch::Approx(81.0));
+    CHECK(karaoke::ui_widgets::LaneTransform::pitch_fraction(
+              karaoke::core::Pitch{45.0F}, false, low_midi, high_midi) == Catch::Approx(0.0));
+    CHECK(karaoke::ui_widgets::LaneTransform::pitch_fraction(
+              karaoke::core::Pitch{63.0F}, false, low_midi, high_midi) == Catch::Approx(0.5));
+    CHECK(karaoke::ui_widgets::LaneTransform::pitch_fraction(
+              karaoke::core::Pitch{81.0F}, false, low_midi, high_midi) == Catch::Approx(1.0));
+}
+
 TEST_CASE("Confidence gating rejects unvoiced and weak frames") {
     const karaoke::core::PitchFrame voiced{0.5, karaoke::core::Pitch{69.0F}, 0.8F};
     const karaoke::core::PitchFrame weak{0.6, karaoke::core::Pitch{69.0F}, 0.2F};

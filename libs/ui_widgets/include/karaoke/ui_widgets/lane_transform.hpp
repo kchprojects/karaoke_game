@@ -23,8 +23,11 @@ struct LanePoint {
 
 class LaneTransform {
 public:
-    static constexpr double full_range_min_midi = 33.0; // A1
-    static constexpr double full_range_max_midi = 93.0; // A6
+    static constexpr double a0_midi = 21.0;
+
+    [[nodiscard]] static constexpr double midi_for_a_octave(const int octave) noexcept {
+        return a0_midi + 12.0 * static_cast<double>(octave);
+    }
 
     [[nodiscard]] static double fold_pitch(const core::Pitch& pitch) noexcept {
         double folded = std::fmod(static_cast<double>(pitch.midi()), 12.0);
@@ -32,12 +35,14 @@ public:
     }
 
     [[nodiscard]] static double pitch_fraction(const core::Pitch& pitch,
-                                               const bool octave_folded) noexcept {
+                                               const bool octave_folded,
+                                               const double range_min_midi = midi_for_a_octave(1),
+                                               const double range_max_midi = midi_for_a_octave(6)) noexcept {
         if (octave_folded) {
             return (fold_pitch(pitch) + 0.5) / 12.0;
         }
-        return std::clamp((static_cast<double>(pitch.midi()) - full_range_min_midi) /
-                              (full_range_max_midi - full_range_min_midi),
+        const double range = std::max(range_max_midi - range_min_midi, 1.0e-6);
+        return std::clamp((static_cast<double>(pitch.midi()) - range_min_midi) / range,
                           0.0, 1.0);
     }
 
@@ -54,9 +59,12 @@ public:
                                              const double visible_seconds,
                                              const LaneOrientation orientation,
                                                  const double now_position = 0.25,
-                                                 const bool octave_folded = true) noexcept {
+                                             const bool octave_folded = true,
+                                             const double range_min_midi = midi_for_a_octave(1),
+                                             const double range_max_midi = midi_for_a_octave(6)) noexcept {
         const double safe_visible_seconds = std::max(visible_seconds, 1.0e-6);
-                            const float pitch_position = static_cast<float>(pitch_fraction(pitch, octave_folded));
+        const float pitch_position = static_cast<float>(
+            pitch_fraction(pitch, octave_folded, range_min_midi, range_max_midi));
         const float time_delta = static_cast<float>((time_seconds - now_seconds) / safe_visible_seconds);
         const float now_fraction = static_cast<float>(std::clamp(now_position, 0.0, 1.0));
         if (orientation == LaneOrientation::time_horizontal) {

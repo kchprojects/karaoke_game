@@ -74,11 +74,11 @@ Steps 4-6 can run alongside steps 2-3.
 
 16. `LaneTransform` as pure functions: (time, folded or full-range pitch) to screen for both orientations; now position (default 0.25 from the past edge); visible seconds; split trails at the octave wrap only in folded mode.
 17. `PitchLaneWidget` drawn with `ImDrawList`:
-    - Folded mode: 12 notes labelled C to B. Unwrapped mode: five octaves from A1 through A6, labelled at each A.
+    - Folded mode: 12 notes labelled C to B. Unwrapped mode: adjustable A-octave range (default A1–A6), labelled at each A.
     - Default orientation: time horizontal with future right, pitch vertical with high on top.
     - Alternative: future on top and past below, pitch horizontal with low on the left.
     - Now line, live dot with note name and cents, trail with gaps when unvoiced.
-    - Confidence threshold slider, orientation toggle, octave-fold toggle, now-position slider.
+    - Confidence threshold slider, orientation toggle, octave-fold toggle, low/high octave range sliders, now-position slider.
     - The future side stays empty.
 18. Tests: transform in both orientations, folding, wrap splitting, confidence gating.
 

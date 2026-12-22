@@ -125,7 +125,7 @@ analysis_cli (exe)     --> analysis_client / analysis_core
 
 ### FR-4 Visualization
 - FR-4.1 Pitch Lane defaults to **horizontal axis = time** (past left, future right) and **vertical axis = octave-folded pitch** (high at top); the alternate orientation puts future above now and pitch horizontally (low at left). The now line defaults to 25% from the past edge and is adjustable. Shows a reference contour when one exists and the user's live pitch with trail.
-- FR-4.2 Pitch is displayed octave-folded by default in v1 (same pitch class = same position), with a display toggle for an unwrapped five-octave A1–A6 view. Folding does not change stored pitch values.
+- FR-4.2 Pitch is displayed octave-folded by default in v1 (same pitch class = same position), with a display toggle for an unwrapped A-octave range defaulting to A1–A6 and adjustable via low/high octave sliders. Folding does not change stored pitch values.
 - FR-4.3 Drawing via `ImDrawList`; UI at 60 FPS or higher.
 - FR-4.4 Visual feedback on hit/miss in real time.
 
