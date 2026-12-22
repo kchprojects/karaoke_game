@@ -1,6 +1,6 @@
 # Phase B latency results
 
-Status: **not measured; the physical POC gate is not yet passed.**
+Status: **deferred by user; the physical POC gate is not yet passed.**
 
 The software implementation is present: the Latency widget reports actual input/output period sizes,
 ring-buffer overflow counts, a computed mic-to-screen estimate, and a five-click speaker-to-microphone
@@ -27,13 +27,13 @@ selected devices. Turn test tone and mic monitoring off for the measurement to r
 
 | Measurement | Result |
 |---|---|
-| OS / audio backend | Not measured |
-| Input device / period | Not measured |
-| Output device / period | Not measured |
-| Loopback round-trip median / spread | Not measured |
+| OS / audio backend | Linux; backend/device details not recorded |
+| Input device / period | Not recorded |
+| Output device / period | Not recorded |
+| Loopback round-trip median / spread | Exploratory runs: 18.9 ms / 1.6 ms and 76 ms / 0 ms; backend per run not confirmed |
 | Bluetooth output delay (record-only) | Not measured |
 | Computed mic-to-screen estimate | Not measured |
-| Mic-to-screen target (about 50 ms) | **Pending manual gate** |
+| Mic-to-screen target (about 50 ms) | **Pending manual gate; user reports live response now seems normal** |
 | 10-minute separate-device drift / overflow check | Not run |
 | 60 FPS and sung-scale check | Not run |
 
@@ -51,4 +51,4 @@ selected devices. Turn test tone and mic monitoring off for the measurement to r
    there is no growing overflow count or timing drift; verify 60 FPS, orientation switching, and
    dock-layout persistence.
 
-Do not begin scoring work until these measurements are recorded and the mic-to-screen gate passes.
+The user explicitly chose to defer the remaining measurement and continue implementation. This is not a recorded pass: no computed mic-to-screen estimate, device periods, Bluetooth delay, or drift check has been supplied. Revisit the physical gate before claiming Phase B latency acceptance.

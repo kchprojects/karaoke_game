@@ -7,12 +7,13 @@ namespace karaoke::ui_widgets {
 
 class PitchLaneWidget final : public IWidget {
 public:
-    explicit PitchLaneWidget(const IAudioStatusViewModel& model) noexcept;
+    PitchLaneWidget(const IAudioStatusViewModel& model, const IScoringViewModel& scoring) noexcept;
     [[nodiscard]] std::string_view name() const noexcept override { return "Pitch Lane"; }
     void draw() override;
 
 private:
     const IAudioStatusViewModel& model_;
+    const IScoringViewModel& scoring_;
     bool future_vertical_{};
     bool octave_folded_{true};
     int range_low_octave_{1};

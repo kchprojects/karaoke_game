@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <memory>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -48,6 +49,15 @@ public:
     [[nodiscard]] bool start(std::size_t input_index = 0, std::size_t output_index = 0,
                              AudioBackend backend = AudioBackend::pulse_audio);
     void stop() noexcept;
+    [[nodiscard]] bool set_reference_track(std::span<const core::Note> notes) noexcept;
+    void start_transport() noexcept;
+    void pause_transport() noexcept;
+    void resume_transport(double rewind_seconds = 2.0) noexcept;
+    void stop_transport() noexcept;
+    [[nodiscard]] TransportState transport_state() const noexcept;
+    [[nodiscard]] double transport_anchor_seconds() const noexcept;
+    void set_reference_muted(bool muted) noexcept;
+    void set_reference_volume(float volume) noexcept;
     void set_latency_offset_seconds(double offset) noexcept;
     [[nodiscard]] double song_position_seconds() const noexcept override;
     [[nodiscard]] AudioSnapshot snapshot() const;

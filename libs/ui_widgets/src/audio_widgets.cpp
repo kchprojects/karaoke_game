@@ -125,9 +125,14 @@ void LatencyWidget::draw() {
     ImGui::Text("Backend: %s | Sample rate: %u Hz", metrics.backend.c_str(), metrics.sample_rate_hz);
     ImGui::Text("Input period: %u frames | Output period: %u frames",
                 metrics.input_period_frames, metrics.output_period_frames);
-    ImGui::Text("Analysis window: 1024 (%.2f ms) | Hop: 480 (%.2f ms)",
-                1024'000.0F / static_cast<float>(metrics.sample_rate_hz),
-                480'000.0F / static_cast<float>(metrics.sample_rate_hz));
+    const auto detector_settings = model_.pitch_detector_settings();
+    ImGui::Text("Analysis window: %d (%.2f ms) | Hop: %d (%.2f ms)",
+                detector_settings.window_samples,
+                static_cast<float>(detector_settings.window_samples) * 1000.0F /
+                    static_cast<float>(metrics.sample_rate_hz),
+                detector_settings.hop_samples,
+                static_cast<float>(detector_settings.hop_samples) * 1000.0F /
+                    static_cast<float>(metrics.sample_rate_hz));
     ImGui::Text("Capture overflows: %zu", metrics.capture_overflows);
     if (metrics.computed_latency_ms > 0.0) {
         ImGui::Text("Computed mic-to-screen estimate: %.2f ms", metrics.computed_latency_ms);

@@ -3,3 +3,8 @@ build/
 CMakeUserPresets.json
 compile_commands.json
 imgui.ini
+spikes/separation/.venv/
+spikes/separation/models/
+spikes/separation/audio/
+spikes/separation/stems/
+spikes/separation/exports/

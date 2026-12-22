@@ -206,11 +206,46 @@ bool AudioEngine::start(const std::size_t input_index, const std::size_t output_
 
 void AudioEngine::stop() noexcept { impl_->clear_context(); }
 
+bool AudioEngine::set_reference_track(const std::span<const core::Note> notes) noexcept {
+    return impl_->processor.set_reference_track(notes);
+}
+
+void AudioEngine::start_transport() noexcept {
+    impl_->processor.start_count_in(impl_->sample_rate_hz);
+}
+
+void AudioEngine::pause_transport() noexcept { impl_->processor.pause_transport(); }
+
+void AudioEngine::resume_transport(const double rewind_seconds) noexcept {
+    impl_->processor.resume_transport(rewind_seconds, impl_->sample_rate_hz);
+}
+
+void AudioEngine::stop_transport() noexcept { impl_->processor.stop_transport(); }
+
+TransportState AudioEngine::transport_state() const noexcept {
+    return impl_->processor.transport_state();
+}
+
+double AudioEngine::transport_anchor_seconds() const noexcept {
+    return impl_->processor.transport_anchor_seconds(impl_->sample_rate_hz);
+}
+
+void AudioEngine::set_reference_muted(const bool muted) noexcept {
+    impl_->processor.set_reference_muted(muted);
+}
+
+void AudioEngine::set_reference_volume(const float volume) noexcept {
+    impl_->processor.set_reference_volume(volume);
+}
+
 void AudioEngine::set_latency_offset_seconds(const double offset) noexcept {
     impl_->latency_offset_seconds = offset;
 }
 
 double AudioEngine::song_position_seconds() const noexcept {
+    if (impl_->processor.transport_was_started()) {
+        return impl_->processor.transport_position_seconds(impl_->sample_rate_hz);
+    }
     return static_cast<double>(impl_->processor.frame_count()) /
                static_cast<double>(impl_->sample_rate_hz) +
            impl_->latency_offset_seconds;

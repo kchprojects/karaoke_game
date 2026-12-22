@@ -1,6 +1,7 @@
 #pragma once
 
 #include "karaoke/core/pitch.hpp"
+#include "karaoke/core/reference_track.hpp"
 
 #include <optional>
 #include <cstddef>
@@ -8,6 +9,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace karaoke::ui_widgets {
 
@@ -78,6 +80,55 @@ public:
     virtual void set_alsa_backend(bool enabled) = 0;
     virtual void start_loopback_measurement() = 0;
     virtual void apply_pitch_detector_settings(PitchDetectorSettings settings) = 0;
+};
+
+enum class ScoringTransportState { stopped, count_in, playing, paused };
+
+struct ReferenceNoteStatus {
+    core::Note note{0.0, 0.0, core::Pitch{0.0F}};
+    float in_tune_fraction{};
+    bool finished{};
+    float score_percent{};
+};
+
+struct MidiPartOption {
+    std::string title;
+    std::size_t index{};
+};
+
+class IScoringViewModel {
+public:
+    virtual ~IScoringViewModel() = default;
+    [[nodiscard]] virtual std::string_view reference_title() const noexcept = 0;
+    [[nodiscard]] virtual std::span<const MidiPartOption> midi_parts() const noexcept = 0;
+    [[nodiscard]] virtual std::size_t selected_midi_part() const noexcept = 0;
+    [[nodiscard]] virtual std::span<const ReferenceNoteStatus> reference_note_status() const noexcept = 0;
+    [[nodiscard]] virtual std::span<const core::PitchFrame> compensated_pitch_history() const noexcept = 0;
+    [[nodiscard]] virtual double song_position_seconds() const noexcept = 0;
+    [[nodiscard]] virtual double live_score_percent() const noexcept = 0;
+    [[nodiscard]] virtual ScoringTransportState transport_state() const noexcept = 0;
+    [[nodiscard]] virtual bool reference_muted() const noexcept = 0;
+    [[nodiscard]] virtual float reference_volume() const noexcept = 0;
+    [[nodiscard]] virtual float tolerance_cents() const noexcept = 0;
+    [[nodiscard]] virtual float manual_latency_offset_ms() const noexcept = 0;
+    [[nodiscard]] virtual float automatic_latency_ms() const noexcept = 0;
+    [[nodiscard]] virtual std::string_view scoring_status() const noexcept = 0;
+};
+
+class IScoringCommands {
+public:
+    virtual ~IScoringCommands() = default;
+    virtual void select_builtin_reference(std::size_t index) = 0;
+    virtual void load_midi_reference(std::string path) = 0;
+    virtual void select_midi_part(std::size_t index) = 0;
+    virtual void start_scoring() = 0;
+    virtual void pause_scoring() = 0;
+    virtual void resume_scoring() = 0;
+    virtual void stop_scoring() = 0;
+    virtual void set_reference_muted(bool muted) = 0;
+    virtual void set_reference_volume(float volume) = 0;
+    virtual void set_tolerance_cents(float tolerance) = 0;
+    virtual void set_manual_latency_offset_ms(float offset) = 0;
 };
 
 } // namespace karaoke::ui_widgets
