@@ -124,7 +124,7 @@ analysis_cli (exe)     --> analysis_client / analysis_core
 - FR-3.3 Song position comes from one clock tied to the audio device; includes a configurable latency offset (manual slider in v1).
 
 ### FR-4 Visualization
-- FR-4.1 Pitch Lane: **horizontal axis = pitch, vertical axis = time**; shows part of the past and part of the future of the reference contour, a "now" line, and the user's live pitch (with trail).
+- FR-4.1 Pitch Lane defaults to **horizontal axis = time** (past left, future right) and **vertical axis = octave-folded pitch** (high at top); the alternate orientation puts future above now and pitch horizontally (low at left). The now line defaults to 25% from the past edge and is adjustable. Shows a reference contour when one exists and the user's live pitch with trail.
 - FR-4.2 Pitch is displayed octave-folded in v1 (same pitch class = same position); folding is a display/scoring option, not a storage property.
 - FR-4.3 Drawing via `ImDrawList`; UI at 60 FPS or higher.
 - FR-4.4 Visual feedback on hit/miss in real time.

@@ -11,7 +11,7 @@ Rules: one main module per iteration + thin UI/app wiring so it can be playteste
 **Phase B: Live-tone PoC (first priority)**
 2. core (dep 1): PitchFrame/Pitch/SongAnalysis, SPSC ring buffer, IClock, logging, IPitchDetector + YIN/McLeod with sine tests. Wiring: ImGui docking window, WidgetRegistry, log widget, detector demo on synthetic tone. Demo: window shows detected note of a generated tone.
 3. audio (dep 2): miniaudio capture + playback on one clock, realtime-safe callback, tracker thread, device selection. Wiring: level meter, device, latency, raw pitch trace widgets. Demo: sing, see note name/trace live.
-4. ui_widgets (dep 3): Pitch Lane (x=pitch, y=time), note grid, now line, live trail, octave-fold option, confidence gating. No reference, no score. Demo = POC GATE: live tones in UI, latency measured vs ~50 ms target, 60 FPS. Do not proceed until passed.
+4. ui_widgets (dep 3): Pitch Lane defaults to time running left-to-right (future right), with pitch vertical and high at the top; an alternate orientation puts future above now and pitch horizontally (low on the left). The now line defaults to 25% from the past edge and is adjustable. Show the note grid, live trail, octave-folded pitch, and confidence gating. No reference or score. Demo = POC GATE: live tones in UI, latency measured vs ~50 ms target, 60 FPS. Do not proceed until passed.
 
 **Phase C: Game feel and risk**
 5. Spike, throwaway (dep 1; parallel with 6): ONNX separation model on target CPU; time, peak RAM, quality, ONNX export feasibility. Output: model choice / go-no-go.
