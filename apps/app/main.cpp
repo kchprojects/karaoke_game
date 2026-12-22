@@ -214,7 +214,7 @@ int main(const int argc, char** argv) {
     ImPlot::CreateContext();
     auto& imgui_io = ImGui::GetIO();
     imgui_io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-    imgui_io.FontGlobalScale = 1.3F;
+    imgui_io.FontGlobalScale = 2.0F;
     ImGui::StyleColorsDark();
     ImGui::GetStyle().ScaleAllSizes(1.3F);
     ImGui_ImplGlfw_InitForOpenGL(window, true);
