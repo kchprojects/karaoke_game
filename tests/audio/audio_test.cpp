@@ -90,6 +90,30 @@ TEST_CASE("Pitch tracker drains capture samples and publishes pitch frames") {
     CHECK(frame.pitch->hz() == Catch::Approx(440.0F).margin(1.0F));
 }
 
+TEST_CASE("Pitch tracker safely applies custom window, hop, and YIN sensitivity") {
+    karaoke::core::SpscRingBuffer<float, 65'536> capture;
+    karaoke::core::SpscRingBuffer<karaoke::core::PitchFrame, 256> output;
+    karaoke::audio::PitchTracker tracker{capture, output};
+    tracker.reconfigure(karaoke::core::YinConfig{48'000.0F, 70.0F, 1'100.0F, 0.22F, 0.002F},
+                        768, 240);
+
+    std::array<float, 2'000> samples{};
+    for (std::size_t index = 0; index < samples.size(); ++index) {
+        const float time = static_cast<float>(index) / 48'000.0F;
+        samples[index] = 0.35F * std::sin(2.0F * std::numbers::pi_v<float> * 523.25F * time);
+    }
+    REQUIRE(capture.push(samples) == samples.size());
+    tracker.start();
+    karaoke::core::PitchFrame frame;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds{1};
+    while (!output.try_pop(frame) && std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::yield();
+    }
+    tracker.stop();
+    REQUIRE(frame.pitch.has_value());
+    CHECK(frame.pitch->hz() == Catch::Approx(523.25F).margin(2.0F));
+}
+
 TEST_CASE("Audio engine runs against the miniaudio null backend") {
     karaoke::core::SpscRingBuffer<float, 65'536> capture;
     karaoke::audio::AudioCallbackProcessor processor{capture};

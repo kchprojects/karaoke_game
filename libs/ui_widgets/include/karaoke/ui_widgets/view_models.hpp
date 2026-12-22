@@ -34,6 +34,15 @@ struct AudioMetrics {
     std::string error;
 };
 
+struct PitchDetectorSettings {
+    int window_samples{1024};
+    int hop_samples{480};
+    float yin_threshold{0.15F};
+    float silence_rms{0.003F};
+
+    [[nodiscard]] bool operator==(const PitchDetectorSettings&) const noexcept = default;
+};
+
 class IPitchViewModel {
 public:
     virtual ~IPitchViewModel() = default;
@@ -54,6 +63,7 @@ public:
     [[nodiscard]] virtual bool using_alsa_backend() const noexcept = 0;
     [[nodiscard]] virtual std::span<const core::PitchFrame> pitch_history() const noexcept = 0;
     [[nodiscard]] virtual std::string_view loopback_status() const noexcept = 0;
+    [[nodiscard]] virtual PitchDetectorSettings pitch_detector_settings() const noexcept = 0;
 };
 
 class IAudioCommands {
@@ -67,6 +77,7 @@ public:
     virtual void set_monitor(bool enabled) = 0;
     virtual void set_alsa_backend(bool enabled) = 0;
     virtual void start_loopback_measurement() = 0;
+    virtual void apply_pitch_detector_settings(PitchDetectorSettings settings) = 0;
 };
 
 } // namespace karaoke::ui_widgets

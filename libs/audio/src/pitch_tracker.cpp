@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace karaoke::audio {
 
@@ -30,6 +31,26 @@ void PitchTracker::stop() noexcept {
         worker_.request_stop();
         worker_.join();
     }
+}
+
+void PitchTracker::reconfigure(core::YinConfig detector_config, const std::size_t window_size,
+                               const std::size_t hop_size) {
+    stop();
+    if (window_size > window_.size() || hop_size == 0 || detector_config.sample_rate_hz <= 0.0F) {
+        throw std::invalid_argument("Invalid pitch tracker configuration");
+    }
+    core::YinDetector next_detector{detector_config, window_size};
+    input_.clear();
+    output_.clear();
+    detector_ = std::move(next_detector);
+    sample_rate_hz_ = detector_config.sample_rate_hz;
+    window_size_ = window_size;
+    hop_size_ = hop_size;
+    samples_since_analysis_ = 0;
+    filled_samples_ = 0;
+    write_index_ = 0;
+    window_.fill(0.0F);
+    ordered_.fill(0.0F);
 }
 
 std::uint64_t PitchTracker::processed_frames() const noexcept {

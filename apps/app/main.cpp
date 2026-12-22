@@ -23,6 +23,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <exception>
 
 namespace {
 
@@ -84,6 +85,9 @@ public:
         return {pitch_history_.data(), pitch_count_};
     }
     [[nodiscard]] std::string_view loopback_status() const noexcept override { return loopback_status_; }
+    [[nodiscard]] karaoke::ui_widgets::PitchDetectorSettings pitch_detector_settings() const noexcept override {
+        return detector_settings_;
+    }
 
     void select_input(const std::size_t index) override { selected_input_ = index; }
     void select_output(const std::size_t index) override { selected_output_ = index; }
@@ -121,8 +125,41 @@ public:
             loopback_status_ = "Start audio before measuring";
         }
     }
+    void apply_pitch_detector_settings(
+        const karaoke::ui_widgets::PitchDetectorSettings settings) override {
+        const bool restart_audio = metrics_.running;
+        if (restart_audio) {
+            engine_.stop();
+        }
+        const karaoke::core::YinConfig detector_config{
+            48'000.0F, 70.0F, 1'100.0F, settings.yin_threshold, settings.silence_rms};
+        try {
+            tracker_.reconfigure(detector_config,
+                                 static_cast<std::size_t>(settings.window_samples),
+                                 static_cast<std::size_t>(settings.hop_samples));
+            detector_settings_ = settings;
+        } catch (const std::exception& exception) {
+            status_ = exception.what();
+            if (restart_audio && engine_.start(selected_input_, selected_output_, selected_backend())) {
+                tracker_.start();
+            }
+            poll();
+            return;
+        }
+        if (restart_audio) {
+            if (engine_.start(selected_input_, selected_output_, selected_backend())) {
+                tracker_.start();
+            }
+        }
+        poll();
+    }
 
 private:
+    [[nodiscard]] karaoke::audio::AudioBackend selected_backend() const noexcept {
+        return use_alsa_backend_ ? karaoke::audio::AudioBackend::alsa
+                                  : karaoke::audio::AudioBackend::pulse_audio;
+    }
+
     void load_devices() {
         input_devices_.clear();
         output_devices_.clear();
@@ -172,6 +209,7 @@ private:
     bool tone_enabled_{};
     bool monitor_enabled_{};
     bool use_alsa_backend_{};
+    karaoke::ui_widgets::PitchDetectorSettings detector_settings_{};
     karaoke::ui_widgets::AudioMetrics metrics_{};
     std::string status_{"Stopped"};
     std::string loopback_status_{"Not measured"};
@@ -237,6 +275,8 @@ int main(const int argc, char** argv) {
     widgets.add(std::make_unique<karaoke::ui_widgets::LatencyWidget>(
         audio_model, audio_model, widgets.commands()));
     widgets.add(std::make_unique<karaoke::ui_widgets::PitchLaneWidget>(audio_model));
+    widgets.add(std::make_unique<karaoke::ui_widgets::PitchDetectorWidget>(
+        audio_model, audio_model, widgets.commands()));
 
     while (glfwWindowShouldClose(window) == GLFW_FALSE) {
         glfwPollEvents();

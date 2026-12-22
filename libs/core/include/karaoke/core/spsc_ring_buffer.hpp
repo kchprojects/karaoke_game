@@ -57,6 +57,12 @@ public:
         return read;
     }
 
+    // Call only after the producer and consumer have stopped.
+    void clear() noexcept {
+        const auto head = head_.load(std::memory_order_relaxed);
+        tail_.store(head, std::memory_order_relaxed);
+    }
+
     [[nodiscard]] std::size_t size() const noexcept {
         return head_.load(std::memory_order_acquire) - tail_.load(std::memory_order_acquire);
     }

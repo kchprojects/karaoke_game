@@ -23,6 +23,8 @@ public:
 
     void start();
     void stop() noexcept;
+    void reconfigure(core::YinConfig detector_config, std::size_t window_size,
+                     std::size_t hop_size);
     [[nodiscard]] std::uint64_t processed_frames() const noexcept;
 
 private:

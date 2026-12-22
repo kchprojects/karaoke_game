@@ -52,4 +52,19 @@ private:
     CommandQueue& queue_;
 };
 
+class PitchDetectorWidget final : public IWidget {
+public:
+    PitchDetectorWidget(IAudioStatusViewModel& model, IAudioCommands& commands,
+                        CommandQueue& queue) noexcept;
+    [[nodiscard]] std::string_view name() const noexcept override { return "Pitch Detector"; }
+    void draw() override;
+
+private:
+    IAudioStatusViewModel& model_;
+    IAudioCommands& commands_;
+    CommandQueue& queue_;
+    PitchDetectorSettings draft_{};
+    bool initialized_{};
+};
+
 } // namespace karaoke::ui_widgets
