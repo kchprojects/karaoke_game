@@ -15,7 +15,7 @@ Covers steps 2, 3 and 4 of [development_plan.md](../development_plan.md) (`core`
 - From user: playback offers a test tone and mic monitoring, both off by default.
 - From user: latency is verified by a computed estimate plus a loopback measurement.
 - From user: Pitch Lane defaults to time running left to right (future right), switchable to future on top and now at the bottom. This overrides FR-4.1. The now line sits about 25% from the past edge and is adjustable.
-- From user: octave-folded pitch axis only; GUI forced to X11 (XWayland); ImPlot for debug plots.
+- From user: Pitch Lane defaults to octave-folded pitch, with a toggle for an unwrapped five-octave A1–A6 display; GUI forced to X11 (XWayland); ImPlot for debug plots.
 - From user: ASan/UBSan and TSan presets; local commit per step, nothing pushed by the implementer.
 - Planner choices: third-party libraries as pinned submodules (`spdlog`, GLFW, Dear ImGui docking, ImPlot, `miniaudio`), system GLEW; detector and latency starting values below.
 
@@ -72,13 +72,13 @@ Steps 4-6 can run alongside steps 2-3.
 
 ### B3. Pitch Lane (after B2)
 
-16. `LaneTransform` as pure functions: (time, folded pitch) to screen for both orientations; now position (default 0.25 from the past edge); visible seconds; trail split at the octave wrap (jump over 6 semitones).
+16. `LaneTransform` as pure functions: (time, folded or full-range pitch) to screen for both orientations; now position (default 0.25 from the past edge); visible seconds; split trails at the octave wrap only in folded mode.
 17. `PitchLaneWidget` drawn with `ImDrawList`:
-    - 12 notes labelled C to B.
+    - Folded mode: 12 notes labelled C to B. Unwrapped mode: five octaves from A1 through A6, labelled at each A.
     - Default orientation: time horizontal with future right, pitch vertical with high on top.
     - Alternative: future on top and past below, pitch horizontal with low on the left.
     - Now line, live dot with note name and cents, trail with gaps when unvoiced.
-    - Confidence threshold slider, orientation toggle, now-position slider.
+    - Confidence threshold slider, orientation toggle, octave-fold toggle, now-position slider.
     - The future side stays empty.
 18. Tests: transform in both orientations, folding, wrap splitting, confidence gating.
 

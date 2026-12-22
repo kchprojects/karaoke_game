@@ -51,6 +51,36 @@ TEST_CASE("Pitch folding and trail splitting handle octave wraps") {
     CHECK_FALSE(karaoke::ui_widgets::LaneTransform::should_split_trail(c5, d5));
 }
 
+TEST_CASE("Unfolded pitch mode maps five octaves without octave wrapping") {
+    constexpr karaoke::ui_widgets::LaneRect rect{10.0F, 20.0F, 800.0F, 600.0F};
+    const karaoke::core::Pitch a1{33.0F};
+    const karaoke::core::Pitch a4{69.0F};
+    const karaoke::core::Pitch a6{93.0F};
+
+    CHECK(karaoke::ui_widgets::LaneTransform::pitch_fraction(a1, false) == Catch::Approx(0.0));
+    CHECK(karaoke::ui_widgets::LaneTransform::pitch_fraction(a4, false) == Catch::Approx(0.6));
+    CHECK(karaoke::ui_widgets::LaneTransform::pitch_fraction(a6, false) == Catch::Approx(1.0));
+    CHECK_FALSE(karaoke::ui_widgets::LaneTransform::should_split_trail(a1, a6, false));
+
+    const auto low_horizontal = karaoke::ui_widgets::LaneTransform::to_screen(
+        10.0, a1, 10.0, rect, 8.0,
+        karaoke::ui_widgets::LaneOrientation::time_horizontal, 0.25, false);
+    const auto high_horizontal = karaoke::ui_widgets::LaneTransform::to_screen(
+        10.0, a6, 10.0, rect, 8.0,
+        karaoke::ui_widgets::LaneOrientation::time_horizontal, 0.25, false);
+    CHECK(low_horizontal.y == Catch::Approx(rect.top + rect.height));
+    CHECK(high_horizontal.y == Catch::Approx(rect.top));
+
+    const auto low_vertical = karaoke::ui_widgets::LaneTransform::to_screen(
+        10.0, a1, 10.0, rect, 8.0,
+        karaoke::ui_widgets::LaneOrientation::future_vertical, 0.25, false);
+    const auto high_vertical = karaoke::ui_widgets::LaneTransform::to_screen(
+        10.0, a6, 10.0, rect, 8.0,
+        karaoke::ui_widgets::LaneOrientation::future_vertical, 0.25, false);
+    CHECK(low_vertical.x == Catch::Approx(rect.left));
+    CHECK(high_vertical.x == Catch::Approx(rect.left + rect.width));
+}
+
 TEST_CASE("Confidence gating rejects unvoiced and weak frames") {
     const karaoke::core::PitchFrame voiced{0.5, karaoke::core::Pitch{69.0F}, 0.8F};
     const karaoke::core::PitchFrame weak{0.6, karaoke::core::Pitch{69.0F}, 0.2F};
