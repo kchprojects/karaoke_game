@@ -1,0 +1,54 @@
+# Phase B latency results
+
+Status: **not measured; the physical POC gate is not yet passed.**
+
+The software implementation is present: the Latency widget reports actual input/output period sizes,
+ring-buffer overflow counts, a computed mic-to-screen estimate, and a five-click speaker-to-microphone
+loopback median and spread. No device-backed timing result is recorded here because the manual audio
+run has not been performed. Null-backend tests validate callback, tracker, and measurement logic but do
+not model physical device, acoustic, compositor, or display latency.
+
+## Measurement method
+
+The estimator uses:
+
+- Input latency: loopback round trip minus the reported output period, clamped to zero. Before a
+  loopback result exists, the displayed estimate uses the reported input period as a conservative
+  provisional value.
+- Detector delay: half of the 1024-sample analysis window + half of the 480-sample hop + a 1 ms
+  compute allowance.
+- UI wait/render and display: two 60 Hz refresh intervals in total.
+
+The widget's loopback action emits five short clicks and reports the median and max-minus-min spread.
+If no capture onset is detected within the timeout, it reports failure and asks the user to check the
+selected devices. Turn test tone and mic monitoring off for the measurement to reduce false onsets.
+
+## Target-device results
+
+| Measurement | Result |
+|---|---|
+| OS / audio backend | Not measured |
+| Input device / period | Not measured |
+| Output device / period | Not measured |
+| Loopback round-trip median / spread | Not measured |
+| Bluetooth output delay (record-only) | Not measured |
+| Computed mic-to-screen estimate | Not measured |
+| Mic-to-screen target (about 50 ms) | **Pending manual gate** |
+| 10-minute separate-device drift / overflow check | Not run |
+| 60 FPS and sung-scale check | Not run |
+
+## Manual gate still required
+
+1. Run the app under X11/XWayland, select a non-Bluetooth microphone and the built-in speakers, then
+   start audio. Verify the input level and detected note while singing a scale.
+2. In the Latency widget, run the five-click loopback measurement. Record the displayed backend,
+   period sizes, median/spread, and computed estimate above. Repeat until stable.
+3. If the estimate exceeds about 50 ms, tune period size, backend, hop/window (respecting the minimum
+   frequency), then vsync, and record the final settings and result.
+4. Separately select Bluetooth headphones, place an earcup near the microphone, measure the additional
+   output delay, and record it only as a future offset.
+5. Select Bluetooth output with a separate non-Bluetooth microphone and run for 10 minutes. Confirm
+   there is no growing overflow count or timing drift; verify 60 FPS, orientation switching, and
+   dock-layout persistence.
+
+Do not begin scoring work until these measurements are recorded and the mic-to-screen gate passes.

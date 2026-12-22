@@ -9,8 +9,21 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(KARAOKE_BUILD_TESTS "Build the karaoke_game test suite" ON)
 option(KARAOKE_WARNINGS_AS_ERRORS "Treat project compiler warnings as errors" ON)
+set(KARAOKE_SANITIZER "" CACHE STRING "Optional sanitizer: address-undefined or thread")
+set_property(CACHE KARAOKE_SANITIZER PROPERTY STRINGS "" address-undefined thread)
+
+if(KARAOKE_SANITIZER STREQUAL "address-undefined")
+    add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+elseif(KARAOKE_SANITIZER STREQUAL "thread")
+    add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=thread)
+elseif(NOT KARAOKE_SANITIZER STREQUAL "")
+    message(FATAL_ERROR "Unsupported KARAOKE_SANITIZER='${KARAOKE_SANITIZER}'")
+endif()
 
 include(cmake/CompilerWarnings.cmake)
+include(cmake/ThirdParty.cmake)
 
 function(add_karaoke_module module_name)
     add_library(karaoke_${module_name} STATIC src/${module_name}.cpp)
